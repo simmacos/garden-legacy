@@ -90,10 +90,14 @@ async function complete(r) {
     }
 }
 
-/** "WAT · Oct 14"; per i lavori anche il nome: "TSK · Repot · Oct 24" (una pianta può avere più lavori). */
+/**
+ * "WAT · Oct 14"; per i lavori anche il nome: "TSK · Repot · Oct 24" (una pianta può avere più lavori).
+ * Il codice ha il colore del suo tipo (issue #6, design 10).
+ */
 function reminderMeta(r) {
-    const parts = [REMINDER_CODES[r.type], ...(r.type === "task" ? [r.taskName] : []), shortDate(r.dueDate)];
-    return parts.join(" · ");
+    const code = REMINDER_CODES[r.type];
+    const rest = [...(r.type === "task" ? [r.taskName] : []), shortDate(r.dueDate)].join(" · ");
+    return [el("span", { class: "reminder-code", "data-c": code }, code), ` · ${rest}`];
 }
 
 function reminderRow(r) {
@@ -191,7 +195,15 @@ async function water(plant, button) {
     }
 }
 
+/** "Overdue" / "Due today" se la pianta ha promemoria scaduti o di oggi, altrimenti null. */
+function plantDueState(plantId) {
+    const due = visibleReminders().filter(r => r.plantId === plantId && r.daysUntilDue <= 0);
+    if (!due.length) return null;
+    return due.some(r => r.daysUntilDue < 0) ? "Overdue" : "Due today";
+}
+
 function plantCard(plant) {
+    const dueState = plantDueState(plant.id);
     const wateredToday = plant.lastWateredAt === todayISO();
     const button = el("button", { class: "btn btn-water", type: "button", "data-w": wateredToday ? "1" : "0" },
         wateredToday ? "✓ Watered" : "Water");
@@ -209,7 +221,10 @@ function plantCard(plant) {
         el("div", { class: "card-body" },
             el("a", { class: "card-info", href },
                 el("div", { class: "card-cat" }, plant.category?.name ?? "Uncategorized"),
-                el("div", { class: "card-name" }, plant.name),
+                el("div", { class: "card-title" },
+                    dueState && el("span", { class: "card-due", role: "img", "aria-label": dueState }, "◆"),
+                    el("div", { class: "card-name" }, plant.name)
+                ),
                 el("div", { class: "stats" },
                     stat("Watered", plant.lastWateredAt),
                     stat("Fed", plant.lastFertilizedAt)

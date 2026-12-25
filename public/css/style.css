@@ -98,6 +98,10 @@
     --hard: 4px 4px 0 #1c1b17;
     --hard-sm: 2px 2px 0 #1c1b17;
     --backdrop: rgba(10, 10, 8, .6);
+    /* Colore del tipo di promemoria (WAT / FER / TSK, design 10); il rosso resta solo per lo scaduto */
+    --wat: #2b5f8a;
+    --fer: #526a22;
+    --tsk: #805c00; /* giallo scurito: l'accento sul beige non si legge */
 
     --font-display: "Archivo", system-ui, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -124,6 +128,9 @@
         --on-fab: #121210;
         --hard: 4px 4px 0 #000;
         --hard-sm: 2px 2px 0 #000;
+        --wat: #6fa8d6;
+        --fer: #a3bf5e;
+        --tsk: var(--accent);
         color-scheme: dark;
     }
 }
@@ -146,6 +153,9 @@
     --on-fab: #121210;
     --hard: 4px 4px 0 #000;
     --hard-sm: 2px 2px 0 #000;
+    --wat: #6fa8d6;
+    --fer: #a3bf5e;
+    --tsk: var(--accent);
     color-scheme: dark;
 }
 
@@ -408,6 +418,11 @@ a.brand { text-decoration: none; }
     text-overflow: ellipsis; /* nome del lavoro lungo */
 }
 
+.reminder-code { font-weight: 600; }
+.reminder-code[data-c="WAT"] { color: var(--wat); }
+.reminder-code[data-c="FER"] { color: var(--fer); }
+.reminder-code[data-c="TSK"] { color: var(--tsk); }
+
 /* Stato + pulsante "fatto" in un unico blocco con bordo e ombra */
 .reminder-status {
     display: flex;
@@ -478,7 +493,10 @@ a.brand { text-decoration: none; }
 .card-body { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 12px 14px 14px; }
 .card-info { color: inherit; text-decoration: none; }
 .card-cat { font: 600 11px/1 var(--font-mono); color: var(--ink-2); text-transform: uppercase; }
-.card-name { margin-top: 4px; font: 800 21px/1.05 var(--font-display); font-stretch: 85%; overflow-wrap: anywhere; }
+.card-title { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+.card-name { min-width: 0; font: 800 21px/1.05 var(--font-display); font-stretch: 85%; overflow-wrap: anywhere; }
+/* ◆ prima del nome: la pianta ha promemoria scaduti o di oggi (issue #7, design 10) */
+.card-due { flex: none; color: var(--late); font: 700 18px/1 var(--font-mono); }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; border: 1px solid var(--line); }
 .stats > div { padding: 6px 8px; }
